@@ -2723,12 +2723,18 @@ export class LosslessAPI {
             bypassToken = '';
         }
 
-        let isVercelLive = false;
-        try {
-            if (window.location && window.location.hostname && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) {
-                isVercelLive = true;
-            }
-        } catch (e) {}
+        // Capacitor's WebView origin is "https://localhost", which used to be
+        // mistaken for a local dev server and skip the Vercel proxy below —
+        // detect the native app explicitly instead of relying on hostname.
+        const isNativeApp = !!(window?.Capacitor?.isNative || window?.Capacitor?.isNativePlatform?.());
+        let isVercelLive = isNativeApp;
+        if (!isVercelLive) {
+            try {
+                if (window.location && window.location.hostname && !window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1')) {
+                    isVercelLive = true;
+                }
+            } catch (e) {}
+        }
 
         if (bypassToken && !forceTurnstile) {
             params.set('bypass_token', bypassToken);
@@ -2741,7 +2747,10 @@ export class LosslessAPI {
 
         let targetUrl = `${apiBaseUrl}/api/track/?${params.toString()}`;
         if (isVercelLive) {
-            targetUrl = `/api/amazon-track?${params.toString()}`;
+            // Native app requests need an absolute URL — a relative path would
+            // resolve against the WebView's local "https://localhost" origin.
+            const proxyOrigin = isNativeApp ? 'https://pulsemusic.vercel.app' : '';
+            targetUrl = `${proxyOrigin}/api/amazon-track?${params.toString()}`;
         }
 
         const response = await this.fetchWithTimeout(
