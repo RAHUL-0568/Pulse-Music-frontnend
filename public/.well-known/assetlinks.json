@@ -1,0 +1,9 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "tf.pulsemusic.music",
+    "sha256_cert_fingerprints":
+    ["1C:6A:0A:43:96:49:39:EE:73:DB:98:4A:A9:39:65:BB:61:22:65:B9:FA:3C:32:92:EC:8C:66:65:BB:54:BB:A0"]
+  }
+}]
