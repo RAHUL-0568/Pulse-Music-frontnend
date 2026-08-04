@@ -461,6 +461,15 @@ export class ListeningPartyManager {
             this.messages.push(message.message);
             this.messages = this.messages.slice(-100);
             this.addChatMessage(message.message);
+            if (message.message.memberId !== this.memberId) {
+                let senderName = message.message.sender_name;
+                if (!senderName && message.message.memberId) {
+                    const member = this.members?.find((m) => m.id === message.message.memberId);
+                    if (member) senderName = member.name;
+                }
+                senderName = senderName || 'Member';
+                showNotification(`${senderName}: ${message.message.content}`);
+            }
             return;
         }
 
